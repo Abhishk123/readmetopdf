@@ -17,6 +17,29 @@ function extractRoutes() {
   return [...unique];
 }
 
+async function scrollTopToBottomAndBack(page) {
+  await page.evaluate(async () => {
+    const step = Math.max(300, Math.floor(window.innerHeight * 0.8));
+    const delay = (ms) => new Promise((r) => setTimeout(r, ms));
+
+    // Scroll from top to bottom
+    for (let y = 0; y < document.body.scrollHeight; y += step) {
+      window.scrollTo({ top: y, behavior: 'smooth' });
+      await delay(180);
+    }
+    window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+    await delay(300);
+
+    // Scroll back to top
+    for (let y = document.body.scrollHeight; y > 0; y -= step) {
+      window.scrollTo({ top: y, behavior: 'smooth' });
+      await delay(150);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    await delay(200);
+  });
+}
+
 async function main() {
   const routes = extractRoutes();
   console.log(`Found ${routes.length} routes to navigate on ${BASE_URL}\n`);
@@ -38,6 +61,7 @@ async function main() {
     try {
       const response = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 25000 });
       await page.waitForTimeout(600);
+      await scrollTopToBottomAndBack(page);
       const status = response ? response.status() : 0;
       const title = await page.title();
       const textLen = await page.evaluate(() => (document.body?.innerText || '').trim().length);

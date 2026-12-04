@@ -1,0 +1,32 @@
+name: Site Crawler (Playwright)
+
+on:
+  schedule:
+    # Runs 4 times daily (every 6 hours: 00:00, 06:00, 12:00, 18:00 UTC)
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright & Chromium
+        run: |
+          npm init -y
+          npm install playwright
+          npx playwright install chromium --with-deps
+
+      - name: Run full-site crawler with top-bottom-top scroll
+        env:
+          BASE_URL: https://www.jsnsworks.site
+        run: node scripts/navigate-all-pages.mjs
