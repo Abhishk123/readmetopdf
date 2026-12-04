@@ -46,6 +46,22 @@ async function main() {
 
   const browser = await chromium.launch({ headless: true });
   const context = await browser.newContext();
+
+  // Block ad & analytics networks so automated crawls never trigger Invalid Traffic (IVT)
+  await context.route('**/*', (route) => {
+    const url = route.request().url();
+    if (
+      url.includes('googlesyndication.com') ||
+      url.includes('doubleclick.net') ||
+      url.includes('googleadservices.com') ||
+      url.includes('adservice.google.com') ||
+      url.includes('googletagmanager.com')
+    ) {
+      return route.abort();
+    }
+    return route.continue();
+  });
+
   const page = await context.newPage();
 
   const results = [];
