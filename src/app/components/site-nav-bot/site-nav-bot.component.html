@@ -1,0 +1,82 @@
+<!-- Floating Site Navigator Button -->
+<button
+  type="button"
+  class="nav-bot-fab"
+  (click)="toggleOpen()"
+  [attr.aria-expanded]="isOpen"
+  aria-label="Open JSANS Site Navigator Bot"
+>
+  <svg *ngIf="!isOpen" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+    <circle cx="11" cy="11" r="8"></circle>
+    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+  </svg>
+  <svg *ngIf="isOpen" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2">
+    <line x1="18" y1="6" x2="6" y2="18"></line>
+    <line x1="6" y1="6" x2="18" y2="18"></line>
+  </svg>
+  <span class="nav-bot-fab-label">{{ isOpen ? 'Close' : 'Find Tool / Page' }}</span>
+</button>
+
+<!-- Navigator Chat Drawer -->
+<div class="nav-bot-panel" *ngIf="isOpen" role="dialog" aria-label="JSANS Site Navigator">
+  <div class="nav-bot-header">
+    <div class="nav-bot-title-wrap">
+      <span class="nav-bot-dot"></span>
+      <div>
+        <div class="nav-bot-title">JSANS Site Navigator</div>
+        <div class="nav-bot-sub">Instant jump to any page or 18+ tools</div>
+      </div>
+    </div>
+    <button type="button" class="nav-bot-close" (click)="toggleOpen()" aria-label="Close">
+      &times;
+    </button>
+  </div>
+
+  <div class="nav-bot-messages" #chatScroll>
+    <div
+      class="nav-msg"
+      *ngFor="let msg of messages"
+      [class.nav-msg-user]="msg.sender === 'user'"
+      [class.nav-msg-bot]="msg.sender === 'bot'"
+    >
+      <div class="nav-msg-bubble">{{ msg.text }}</div>
+
+      <div class="nav-suggestions" *ngIf="msg.suggestions && msg.suggestions.length > 0">
+        <button
+          type="button"
+          class="nav-suggestion-card"
+          *ngFor="let item of msg.suggestions"
+          (click)="navigateTo(item)"
+        >
+          <div class="nav-sug-top">
+            <span class="nav-sug-title">{{ item.title }}</span>
+            <span class="nav-sug-badge">{{ item.badge }}</span>
+          </div>
+          <div class="nav-sug-desc">{{ item.description }}</div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-bot-chips">
+    <button
+      type="button"
+      class="nav-chip"
+      *ngFor="let chip of quickChips"
+      (click)="sendQuickChip(chip)"
+    >
+      {{ chip }}
+    </button>
+  </div>
+
+  <form class="nav-bot-input-row" (ngSubmit)="handleSend()">
+    <input
+      type="text"
+      [(ngModel)]="query"
+      name="navQuery"
+      placeholder="Ask e.g. 'pdf merger', 'emi', '20kb'..."
+      autocomplete="off"
+    />
+    <button type="submit" [disabled]="!query.trim()">Go</button>
+  </form>
+</div>

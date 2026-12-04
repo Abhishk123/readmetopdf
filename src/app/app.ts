@@ -5,11 +5,12 @@ import { filter } from 'rxjs/operators';
 import { TOOLS_CONFIG } from './config/tools.config';
 import { AnalyticsService } from './services/analytics.service';
 import { LanguageSelectorComponent } from './components/language-selector/language-selector';
+import { SiteNavBotComponent } from './components/site-nav-bot/site-nav-bot.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, LanguageSelectorComponent],
+  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, LanguageSelectorComponent, SiteNavBotComponent],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
